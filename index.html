@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der verschwundene Weihnachtsstern – Escape-Adventskalender</title>
+<style>
+:root{--night:#102b2b;--pine:#17483d;--pine2:#236451;--red:#a83d3d;--gold:#e8c879;--cream:#fff8e9;--ink:#24352f;--muted:#66766d;--snow:#f4f7f3}
+*{box-sizing:border-box} body{margin:0;color:var(--ink);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(circle at 15% 5%,#315d50 0,transparent 28%),linear-gradient(145deg,#102b2b,#173b35 58%,#102b2b);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:39px 39px}
+header{color:var(--cream);text-align:center;padding:35px 18px 22px;position:relative}
+.kicker{letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font:700 11px Arial,sans-serif}
+h1{font-size:clamp(2rem,5vw,3.8rem);margin:10px 0 7px;font-weight:normal;text-shadow:0 3px 15px #0007}
+.subtitle{font:15px Arial,sans-serif;color:#e5e9dd}
+.snowline{color:var(--gold);font-size:22px;letter-spacing:13px;margin-top:12px}
+.wrap{max-width:1100px;margin:auto;padding:0 18px 55px}
+.story{background:var(--cream);border:1px solid var(--gold);border-radius:18px;padding:20px 24px;margin:0 auto 22px;max-width:900px;box-shadow:0 14px 40px #0004}
+.story h2{margin:0 0 8px;color:var(--pine);font-size:1.35rem}
+.story p{font:15px/1.55 Arial,sans-serif;margin:7px 0}
+.progress{display:flex;align-items:center;gap:12px;color:#fff;font:13px Arial,sans-serif;margin:18px 2px}
+.bar{height:9px;background:#ffffff30;border-radius:20px;overflow:hidden;flex:1}.bar span{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.door{min-height:105px;border:1px solid #e8c87999;border-radius:14px;background:linear-gradient(145deg,#fdf5df,#ead7ac);color:var(--pine);cursor:pointer;position:relative;box-shadow:0 5px 0 #9c7445,0 9px 18px #0003;transition:.18s;padding:12px 7px;font-family:Georgia,serif}
+.door:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 0 #9c7445,0 13px 20px #0004}
+.door:disabled{cursor:not-allowed;filter:grayscale(.55);opacity:.58}
+.door .num{font:bold 26px Georgia;display:block}.door .label{font:11px Arial,sans-serif;display:block;margin-top:5px}
+.door.done{background:linear-gradient(145deg,#d9ead9,#b5d3b9);box-shadow:0 5px 0 #527b5d,0 9px 18px #0003}
+.door.done:after{content:"✓";position:absolute;right:9px;top:7px;font: bold 18px Arial;color:#28603e}
+.door.today{outline:3px solid var(--gold);outline-offset:2px}
+.legend{color:#dce7dc;font:12px Arial,sans-serif;margin:15px 3px 0}
+.panel{display:none;background:var(--cream);border-radius:18px;padding:24px;margin:25px auto 0;max-width:900px;box-shadow:0 16px 40px #0005;border:1px solid var(--gold)}
+.panel.open{display:block;animation:pop .25s ease}@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #d8d0bc;padding-bottom:12px}
+.panelhead h2{margin:0;color:var(--pine);font-size:1.55rem}
+.tag{font:11px Arial,sans-serif;background:#e9dfc8;border-radius:20px;padding:6px 10px;color:#67583d;white-space:nowrap}
+.prompt{font:15px/1.65 Arial,sans-serif;margin:18px 0}
+.puzzle{background:#f2ecdc;border:1px dashed #c3ad7d;border-radius:12px;padding:16px;margin:15px 0;font:15px/1.7 Arial,sans-serif}
+.puzzle strong{color:var(--pine)}
+input[type=text]{width:min(100%,380px);padding:12px 13px;border:2px solid #c9b991;border-radius:9px;font:16px Arial,sans-serif;background:#fffdf7}
+input:focus{outline:3px solid #e8c87988;border-color:#9c7940}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:13px}
+button.primary,.secondary{border:0;border-radius:9px;padding:11px 17px;font:bold 14px Arial,sans-serif;cursor:pointer}
+.primary{background:var(--pine);color:white}.primary:hover{background:var(--pine2)}
+.secondary{background:#e8dfcb;color:#4b4a3e}
+.feedback{min-height:27px;margin-top:12px;font:14px/1.45 Arial,sans-serif;font-weight:bold}
+.feedback.good{color:#267143}.feedback.bad{color:#a33434}
+.clue{display:none;background:#e4efe2;border-left:5px solid #53845b;padding:13px 15px;border-radius:7px;margin-top:14px;font:14px/1.5 Arial,sans-serif}
+.clue.show{display:block}.clue b{color:#245b37}
+.hint{margin-top:12px}.hint summary{cursor:pointer;color:#78623b;font:13px Arial,sans-serif}.hint p{font:13px/1.5 Arial,sans-serif;color:#625b4b}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:410px;margin:12px auto}.cell{background:#dce8d9;border:1px solid #9db59a;text-align:center;padding:11px 2px;font:bold 13px Arial,sans-serif;border-radius:5px}.cell.path{background:#f3dfae}.cell.mark{background:#c9dce8}
+.morse{font:20px monospace;letter-spacing:2px;color:#8b3434}
+#teacherKey li{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #e5dcc8}#teacherKey li:last-child{border:0}#teacherKey b{color:#17483d}
+footer{text-align:center;color:#c5d5c9;font:12px Arial,sans-serif;padding:22px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(4,1fr);gap:9px}.door{min-height:90px}.story{padding:17px}.panel{padding:18px}}
+@media(max-width:420px){.grid{grid-template-columns:repeat(3,1fr)}.panelhead{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+ <div class="kicker">Ein weihnachtlicher Escape Room für die 7M</div>
+ <h1>Der verschwundene<br>Weihnachtsstern</h1>
+ <div class="subtitle">24 Tage. 24 Spuren. Ein geheimnisvoller Diebstahl.</div>
+ <div class="snowline">✦ ❄ ✧ ❄ ✦</div>
+</header>
+<main class="wrap">
+ <section class="story">
+  <h2>🎄 Der Fall beginnt …</h2>
+  <p>Am Morgen des 1. Dezember ist der goldene Weihnachtsstern aus der Aula verschwunden! Ohne ihn kann das große Schulfest nicht eröffnet werden. Die Schulleitung ist ratlos – aber jemand hat Spuren hinterlassen.</p>
+  <p>Jeden Tag wartet ein neues Rätsel auf euch. Löst es in etwa <b>5–10 Minuten</b>, gebt eure Antwort ein und sammelt einen Hinweis. Am 24. Dezember könnt ihr mit allen Hinweisen den Dieb entlarven.</p>
+  <p><b>Eure Aufgabe:</b> Arbeitet genau, besprecht eure Ideen und achtet auf jedes Detail. Viel Erfolg, Ermittlerteam 7M!</p>
+ </section>
+ <div class="progress"><span id="progressText">0 von 24 Rätseln gelöst</span><div class="bar"><span id="progressBar"></span></div></div>
+ <div class="grid" id="calendar" aria-label="Adventskalender"></div>
+ <div class="legend">🟢 Gelöst · 🔒 Noch nicht freigeschaltet · Goldener Rand = heutiges Türchen</div>
+ <div style="text-align:center;margin-top:12px">
+  <button class="secondary" id="teacherToggle" type="button">🔑 Lehrkraftmodus aktivieren</button>
+  <div id="teacherStatus" style="color:#e6d9b8;font:12px Arial,sans-serif;margin-top:7px" aria-live="polite"></div>
+  <section id="teacherKey" style="display:none;text-align:left;background:#fff8e9;color:#24352f;max-width:900px;margin:16px auto 0;padding:18px 22px;border:2px solid #e8c879;border-radius:14px;box-shadow:0 8px 24px #0003">
+   <h2 style="margin:0 0 8px;color:#17483d;font-size:1.35rem">🔐 Lösungsschlüssel für die Lehrkraft</h2>
+   <p style="font:13px/1.5 Arial,sans-serif;margin:0 0 12px">Hier stehen die erwarteten Lösungen und kurze Rechenwege bzw. Begründungen zu allen 24 Türchen. Dieser Bereich ist nur im aktivierten Lehrkraftmodus sichtbar.</p>
+   <ol id="teacherSolutions" style="font:13px/1.55 Arial,sans-serif;padding-left:22px;margin:0"></ol>
+  </section>
+ </div>
+ <section class="panel" id="panel" aria-live="polite">
+  <div class="panelhead"><h2 id="pTitle">Türchen</h2><span class="tag" id="pTag">Tagesrätsel</span></div>
+  <div class="prompt" id="pPrompt"></div>
+  <div class="puzzle" id="puzzle"></div>
+  <label for="answer" style="font: bold 13px Arial,sans-serif">Eure Lösung:</label><br>
+  <input id="answer" type="text" autocomplete="off" placeholder="Antwort hier eingeben …">
+  <div class="actions"><button class="primary" id="checkBtn">Antwort prüfen</button><button class="secondary" id="closeBtn">Kalender anzeigen</button></div>
+  <div class="feedback" id="feedback" role="status"></div>
+  <div class="clue" id="clue"></div>
+  <details class="hint"><summary>💡 Kleiner Tipp gefällig?</summary><p id="hintText"></p></details>
+ </section>
+</main>
+<footer>Ein Fall für kluge Köpfe · 7M · Frohe Adventszeit! ✨</footer>
+<script>
+const puzzles = [
+{title:"Die erste Spur",type:"Zahlenreihen · Knobeln",prompt:"Im Lehrerzimmer wurde ein zerrissener Zettel gefunden. Drei Zahlenreihen sind darauf notiert. Findet jeweils die fehlende Zahl und setzt die drei Ergebnisse in der richtigen Reihenfolge zusammen. Das ist euer Tagescode.",body:"<b>Reihe A:</b> 4 – 9 – 14 – 19 – ?<br><b>Reihe B:</b> 81 – 27 – 9 – 3 – ?<br><b>Reihe C:</b> 2 – 6 – 12 – 20 – 30 – ?<hr><b>Antwortformat:</b> drei Zahlen mit Bindestrichen, z. B. 1-2-3.",answer:["24-1-42","24 1 42"],hint:"A: immer derselbe Abstand. B: immer durch dieselbe Zahl teilen. C: Die Abstände werden jeweils um 2 größer.",clue:"Auf der Rückseite steht: <b>Der Dieb kannte den Stundenplan.</b>"},
+{title:"Ein verschlüsselter Gruß",type:"Morsealphabet · Entschlüsseln",prompt:"Eine Nachricht wurde mit Morsezeichen übermittelt. Entschlüsselt alle drei Wörter. Achtet auf die Trennstriche zwischen den Buchstaben. Der Tagescode besteht aus den drei Wörtern.",body:"<b>Wort 1:</b> <span class='morse'>... - . .-. -.</span><br><b>Wort 2:</b> <span class='morse'>.-. .- ..- --</span><br><b>Wort 3:</b> <span class='morse'>-.. .-. . ..</span><hr><small>Morsehilfe: A ·− | D −·· | E · | I ·· | M −− | N −· | R ·−· | S ··· | T − | U ··−</small><br><b>Antwortformat:</b> drei Wörter, durch Bindestriche getrennt.",answer:["stern-raum-drei","stern raum drei"],hint:"Entschlüsselt jeden Buchstaben einzeln. Beispiel: ... = S und - = T.",clue:"Die Nachricht lautet <b>STERN – RAUM – DREI</b>. Jemand hat den Stern in einem Raum versteckt."},
+{title:"Der Weg durch die Aula",type:"Kartenrätsel · Koordinaten",prompt:"Auf dem Lageplan ist ein Raster. Startet bei B2. Folgt den Bewegungen genau und notiert nach jedem Schritt das Feld. Der Tagescode ist das Zielfeld.",body:"<div class='map'><div class='cell'>A1</div><div class='cell'>B1</div><div class='cell'>C1</div><div class='cell'>D1</div><div class='cell'>E1</div><div class='cell'>A2</div><div class='cell mark'>B2</div><div class='cell'>C2</div><div class='cell'>D2</div><div class='cell'>E2</div><div class='cell'>A3</div><div class='cell'>B3</div><div class='cell'>C3</div><div class='cell'>D3</div><div class='cell'>E3</div><div class='cell'>A4</div><div class='cell'>B4</div><div class='cell'>C4</div><div class='cell'>D4</div><div class='cell'>E4</div><div class='cell'>A5</div><div class='cell'>B5</div><div class='cell'>C5</div><div class='cell'>D5</div><div class='cell'>E5</div></div><b>Route:</b><br>1. Zwei Felder nach rechts.<br>2. Zwei Felder nach unten.<br>3. Ein Feld nach links.<br>4. Ein Feld nach oben.<hr><b>Antwortformat:</b> Spalte und Zeile, z. B. C4.",answer:["c3","c 3"],hint:"Geht nach jedem einzelnen Schritt mit dem Finger im Raster mit. Rechts verändert den Buchstaben, unten die Zahl.",clue:"Die Route endet bei <b>C3</b>. Auf dem echten Lageplan liegt dort der Musikraum."},
+{title:"Die Plätzchendose",type:"Mathematik · Brüche und Prozent",prompt:"In der Weihnachtsbäckerei fehlen Plätzchen. Löst alle drei Teilaufgaben. Multipliziert anschließend die drei Ergebnisse miteinander – das Produkt ist euer Tagescode.",body:"<b>1.</b> 3/4 einer Plätzchenmenge sind 27 Stück. Wie viele waren es ursprünglich?<br><b>2.</b> Von 40 Plätzchen werden 15 gegessen. Wie viel Prozent sind übrig?<br><b>3.</b> 2/5 von 50 Plätzchen werden verziert. Wie viele sind das?<hr><b>Antwortformat:</b> Produkt der drei Ergebnisse (Zahl).",answer:["45000"],hint:"1: 27 durch 3 teilen und mit 4 multiplizieren. 2: Rest berechnen und auf 40 beziehen. 3: 50 durch 5 und mal 2.",clue:"Die Dose wurde zuletzt von jemandem aus der <b>Musik-AG</b> benutzt."},
+{title:"Die verdrehte Notiz",type:"Geheimschrift · Caesar-Code",prompt:"Jeder Buchstabe wurde im Alphabet um zwei Plätze nach vorne verschoben. Entschlüsselt die drei Wörter, indem ihr jeden Buchstaben zwei Plätze zurücksetzt. Der Tagescode lautet die drei Wörter in der richtigen Reihenfolge.",body:"<b>Notiz:</b><br><span class='morse'>OWUKM – UVGTP – CFC</span><br><small>Beispiel: C wird zu A, D wird zu B. Nach Z geht es wieder bei A weiter.</small><hr><b>Antwortformat:</b> drei Wörter mit Bindestrichen.",answer:["musik-stern-ada"],hint:"Geht bei jedem Buchstaben zwei Stellen zurück: O wird zu M, W wird zu U.",clue:"Die Notiz nennt <b>MUSIK</b> und <b>STERN</b>. Eine weitere Spur führt zur Musik-AG."},
+{title:"Die geheimnisvolle Uhr",type:"Logik · Zeitspannen",prompt:"Drei Zeugenaussagen helfen euch, den Zeitpunkt einzugrenzen. Berechnet die gesuchte Uhrzeit und gebt sie im Format HH:MM:SS ein.",body:"• Mia sah den Stern um 14:50 Uhr. Zehn Minuten später war er noch da.<br>• Ben kam 25 Minuten nach Mias Beobachtung vorbei. Da war der Stern bereits weg.<br>• Leo sagt: „Der Diebstahl geschah genau in der Mitte zwischen Mias letzter sicherer Beobachtung und Bens Ankunft.“<br><hr><b>Frage:</b> Um wie viel Uhr verschwand der Stern?",answer:["15:07:30","15:07:30 uhr"],hint:"Mias letzte sichere Beobachtung war um 15:00 Uhr. Bens Ankunft war 25 Minuten nach 14:50 Uhr. Gesucht ist die Mitte zwischen 15:00 und 15:15. Gebt auch die Sekunden an.",clue:"Der Stern verschwand um <b>15:07:30 Uhr</b> – sieben Minuten und dreißig Sekunden nach drei. Jemand war nach der AG noch im Gebäude."},
+{title:"Das Protokoll mit den Lücken",type:"Grammatik · Satzgefüge und Konjunktionen",prompt:"Im Protokoll des Hausmeisters fehlen wichtige Bindewörter. Ergänzt jeweils die Konjunktion, die den Sinn des Satzes logisch und grammatisch korrekt macht. Achtet darauf, ob ein Grund, ein Gegensatz, ein Zeitpunkt oder ein Zweck ausgedrückt wird. Setzt die vier Lösungen in der Reihenfolge der Sätze zusammen.",body:"<b>1.</b> ______ Alex den Musikraum verließ, war der Stern noch an seinem Platz. (Zeitpunkt: früher als ein anderes Ereignis)<br><b>2.</b> Der Boden war trocken, ______ draußen Schnee lag. (Gegensatz)<br><b>3.</b> Mia blieb länger, ______ sie eine verdächtige Spur entdeckt hatte. (Grund)<br><b>4.</b> Ben notierte die Uhrzeit, ______ niemand die Beobachtung vergaß. (Zweck)<hr><b>Antwortformat:</b> vier Konjunktionen mit Bindestrichen.",answer:["bevor-obwohl-weil-damit"],hint:"Überlegt bei jedem Satz: Wird eine Zeitfolge, ein Gegensatz, ein Grund oder eine Absicht beschrieben? Bei unterordnenden Konjunktionen steht das finite Verb im Nebensatz am Ende.",clue:"Die richtige Reihenfolge der Bindewörter steht im Protokoll. Am Rand hat jemand notiert: <b>„Achte auf die Reihenfolge der Ereignisse.“</b>"},
+{title:"Das Zahlenschloss",type:"Mathematik · Rechenregeln",prompt:"Ein Kästchen ist mit einem vierstelligen Code gesichert. Berechnet jede Ziffer einzeln. Achtung: Punkt- vor Strichrechnung!",body:"<b>1. Ziffer:</b> 18 : 3 + 1<br><b>2. Ziffer:</b> (7 + 5) : 2<br><b>3. Ziffer:</b> 3 × 4 − 5<br><b>4. Ziffer:</b> 36 : (3 × 4)<hr><b>Antwortformat:</b> vier Ziffern direkt hintereinander.",answer:["7673"],hint:"Rechnet die Klammern zuerst. Division und Multiplikation haben Vorrang vor Addition und Subtraktion.",clue:"Im Kästchen liegt ein Einkaufszettel – darauf steht <b>goldenes Geschenkband</b>."},
+{title:"Der Schatten",type:"Logik · Ausschlussverfahren",prompt:"Vier Personen waren nach Unterrichtsschluss noch im Schulhaus. Nur eine Person hatte gleichzeitig Gelegenheit und Zugang zum Musikraum. Wer war es? Gebt den Vornamen ein.",body:"<b>Hinweise:</b><br>• Mia war von 15:00 bis 15:10 Uhr in der Bibliothek.<br>• Ben verließ das Gebäude um 15:05 Uhr.<br>• Alex hatte bis 15:20 Uhr Musik-AG und einen Schlüssel zum Musikraum.<br>• Lara wartete von 15:00 bis 15:30 Uhr vor dem Haupteingang.<br>• Der Stern verschwand nach 15:00 Uhr aus dem Musikraum.<hr><b>Frage:</b> Wer hatte Gelegenheit?",answer:["alex"],hint:"Streicht alle Personen, die zur fraglichen Zeit nicht im Gebäude oder nicht im Musikraum sein konnten.",clue:"<b>Alex</b> hatte Gelegenheit. Das ist eine wichtige Spur, aber noch kein Beweis."},
+{title:"Die Koordinaten",type:"Kartenrätsel · Raster lesen",prompt:"Eine zweite Karte wurde gefunden. Lest die Koordinaten richtig ab und bildet daraus ein dreiteiliges Codewort: erst das Feld in der oberen Reihe, dann das mittlere, dann das untere.",body:"<div class='map'><div class='cell'>A1</div><div class='cell'>B1</div><div class='cell'>C1</div><div class='cell mark'>D1</div><div class='cell'>E1</div><div class='cell'>A2</div><div class='cell mark'>B2</div><div class='cell'>C2</div><div class='cell'>D2</div><div class='cell'>E2</div><div class='cell'>A3</div><div class='cell'>B3</div><div class='cell mark'>C3</div><div class='cell'>D3</div><div class='cell'>E3</div></div><b>Koordinaten:</b> B2 – C3 – D1.<br><b>Legende:</b> A=1, B=2, C=3, D=4, E=5. Lest jeweils zuerst den Buchstaben und dann die Zahl.<hr><b>Frage:</b> Welche Koordinaten stehen auf der Notiz? Gebt sie ohne Leerzeichen und mit Bindestrichen ein.",answer:["b2-c3-d1"],hint:"Die Koordinaten sind bereits in der richtigen Reihenfolge notiert. Achtet nur auf die Schreibweise.",clue:"Die Notiz nennt <b>B2 – C3 – D1</b>. Auf dem Gebäudeplan liegt D1 beim Materialraum."},
+{title:"Der Code der Kerzen",type:"Muster erkennen · Rechnen",prompt:"Die Kerzen auf dem Adventskranz sind nicht zufällig angeordnet. Findet die Regel und ergänzt die fehlenden Werte. Addiert anschließend alle drei Ergebnisse.",body:"<b>Reihe A:</b> 3 – 6 – 12 – 24 – ?<br><b>Reihe B:</b> 2 – 5 – 10 – 17 – ?<br><b>Reihe C:</b> 50 – 45 – 35 – 20 – ?<hr><b>Frage:</b> Wie groß ist die Summe der drei fehlenden Zahlen?",answer:["74"],hint:"A: Verdoppeln. B: Die Abstände wachsen um 2. C: Es werden 5, dann 10, dann 15 und anschließend 20 abgezogen.",clue:"Die Summe ist <b>74</b>. Auf der Rückseite steht: „Schau dort nach, wo Jacken warten.“"},
+{title:"Zwischen den Zeilen",type:"Deutsch · Genau lesen und erschließen",prompt:"Lest den Fundbericht aufmerksam. Die gesuchte Information steht nicht ausdrücklich darin – ihr müsst sie aus mehreren Hinweisen erschließen. Gebt anschließend den Ort an, an dem die Person vermutlich gewartet hat.",body:"<blockquote>Als der Hausmeister um 15:25 Uhr das Schulhaus abschloss, bemerkte er, dass die Seitentür noch nicht richtig eingerastet war. Im frischen Schnee davor führten Fußspuren vom Haupteingang zur Seitentür, aber keine zurück. Auf der Fensterbank lag ein einzelner nasser Wollfaden. Im Gebäude war es zu diesem Zeitpunkt bereits still. Am nächsten Morgen erzählte Lara, sie habe „nur kurz auf jemanden gewartet“ und dabei ihren Schal um die Hand gewickelt.</blockquote><br><b>Frage:</b> Wo hat Lara vermutlich gewartet? Antwortet mit einem zusammengesetzten Wort.",answer:["seitentuer","seitentür"],hint:"Verbindet die Fußspuren, die nicht zurückführen, mit Laras Aussage und dem Wollfaden. Sucht den Ort, der im Bericht besonders auffällig ist.",clue:"Die Spuren deuten auf die <b>SEITENTÜR</b>. Jemand konnte dort unbemerkt hinein- oder hinausgelangen."},
+{title:"Morse-Nachricht II",type:"Morsealphabet · Drei Wörter",prompt:"Die Nachricht besteht aus drei Wörtern. Entschlüsselt jedes Wort und schreibt die Botschaft in der richtigen Reihenfolge auf.",body:"<b>Wort 1:</b> <span class='morse'>- ..- . .-.</span><br><b>Wort 2:</b> <span class='morse'>.-. . --. .- .-..</span><br><b>Wort 3:</b> <span class='morse'>-.. .-. . ..</span><hr><small>Morsehilfe: A ·− | D −·· | E · | G −−· | I ·· | L ·−·· | N −· | R ·−· | T − | U ··− | Z −−··</small><br><b>Antwortformat:</b> drei Wörter mit Bindestrichen.",answer:["tuer-regal-drei","tür-regal-drei"],hint:"Das erste Wort beginnt mit T. Das zweite Wort ist ein Möbelstück, in dem Bücher stehen.",clue:"Die Nachricht lautet <b>TÜR – REGAL – DREI</b>. Sucht beim dritten Regal hinter einer Tür."},
+{title:"Die Rechnung im Notenheft",type:"Mathematik · Klammern",prompt:"Im Notenheft stehen vier Rechnungen. Löst sie und setzt die Ergebnisse zu einem vierstelligen Code zusammen.",body:"<b>1.</b> 48 : 6<br><b>2.</b> 7 × 3 − 15<br><b>3.</b> (9 + 3) : 4<br><b>4.</b> 5² − 21<hr><b>Antwortformat:</b> vier Ziffern hintereinander.",answer:["8634"],hint:"Beachtet die Rechenregeln. Bei der letzten Aufgabe bedeutet 5²: 5 mal 5.",clue:"Der Code lautet <b>8634</b>. Auf dem Zettel steht: „Fach 8 – Regal 6 – Reihe 3 – Platz 4“."},
+{title:"Wortdetektive im Bücherregal",type:"Deutsch · Wortbildung und Wortbedeutung",prompt:"Im Bücherregal liegen vier Karteikarten. Findet jeweils das passende zusammengesetzte Wort. Nehmt von jeder Lösung den zweiten Wortbestandteil und setzt die vier Bestandteile mit Bindestrichen zusammen.",body:"<b>1.</b> Ein hoher Bau, an dem eine Uhr angebracht ist.<br><b>2.</b> Ein Raum, in dem Bücher ausgeliehen und zurückgegeben werden.<br><b>3.</b> Ein Licht, das von einer Kerze ausgeht.<br><b>4.</b> Ein Weg, der für Fußgänger gedacht ist.<hr><b>Antwortformat:</b> vier zweite Wortbestandteile, durch Bindestriche getrennt.",answer:["turm-raum-licht-weg"],hint:"Die zusammengesetzten Wörter lauten: Uhrturm, Bibliotheksraum, Kerzenlicht und Fußweg. Trennt jedes Wort in seine beiden Bestandteile und notiert jeweils den zweiten.",clue:"Auf der Rückseite der Karte steht: <b>„Nicht das ganze Wort zählt – sondern sein zweiter Teil.“</b>"},
+{title:"Die Fehler im Augenzeugenbericht",type:"Deutsch · Rechtschreibung und Zeichensetzung",prompt:"Ein Augenzeuge hat seinen Bericht hastig geschrieben. Findet die vier Fehler und verbessert sie. Für den Tagescode braucht ihr jeweils den korrigierten Ausdruck in der angegebenen Reihenfolge: zuerst die richtige Form von „seit/seid“, dann „das/dass“, dann die Großschreibung und zuletzt das fehlende Satzzeichen.",body:"<blockquote>1. Ihr seit schon seit zehn Minuten hier.<br>2. Alex behauptet, das er den Stern nur reparieren wollte.<br>3. Im musikraum lag goldenes Band.<br>4. Mia flüsterte „Ich habe etwas gehört.“</blockquote><hr><b>Aufgabe:</b> Schreibt die vier Korrekturen in dieser Reihenfolge auf. Bei Satz 4 genügt das fehlende Satzzeichen vor der wörtlichen Rede.<br><b>Antwortformat:</b> vier Lösungen mit Bindestrichen.",answer:["seid-dass-musikraum-doppelpunkt"],hint:"1: Ihr … (Verb „sein“). 2: Nach „behauptet“ leitet das Wort einen Nebensatz ein. 3: Ein Raumname wird als Nomen großgeschrieben. 4: Achtet auf die Zeichensetzung bei wörtlicher Rede.",clue:"Der Bericht enthält nun keine Fehler mehr. Besonders wichtig ist die Aussage, <b>dass</b> Alex etwas gehört haben will."},
+{title:"Die Reihenfolge",type:"Logik · Reihenfolge",prompt:"Drei Personen betraten nacheinander den Musikraum. Findet die vollständige Reihenfolge und gebt den Namen der Person ein, die als Zweites kam.",body:"• Mia kam vor Alex.<br>• Ben kam nach Alex.<br>• Mia kam nicht als Letzte.<br>• Es gab keine zwei Personen gleichzeitig.",answer:["alex"],hint:"Die erste Aussage setzt Mia vor Alex. Die zweite setzt Ben hinter Alex. Damit ergibt sich eine eindeutige Reihenfolge.",clue:"Die Reihenfolge war Mia – <b>ALEX</b> – Ben."},
+{title:"Die halbe Nachricht",type:"Spiegelrätsel · Rückwärts lesen",prompt:"Eine Nachricht wurde rückwärts notiert. Entschlüsselt alle drei Wörter. Der Tagescode besteht aus den Wörtern in der richtigen Reihenfolge.",body:"<b>1.</b> NEB<br><b>2.</b> AIM<br><b>3.</b> XELA<hr><b>Antwortformat:</b> drei Namen mit Bindestrichen.",answer:["ben-mia-alex","ben mia alex"],hint:"Lest jedes Wort von rechts nach links. Das zweite Wort besteht aus drei Buchstaben.",clue:"Die Nachricht lautet <b>BEN – MIA – ALEX</b>. Alle drei waren in der Nähe des Musikraums."},
+{title:"Die richtige Tasche",type:"Ausschluss · Größen vergleichen",prompt:"Der Stern wurde kurzzeitig in einer Tasche versteckt. Findet anhand der Hinweise heraus, welche Tasche gemeint ist.",body:"<b>Zur Auswahl:</b> Federmäppchen, Sporttasche, Jackentasche, Stoffbeutel.<br><br><b>Hinweise:</b><br>• Der Stern passt nicht in ein Federmäppchen.<br>• Er wurde nicht in einer Tasche mit Reißverschluss aufbewahrt.<br>• Die Sporttasche hat einen Reißverschluss.<br>• Der Stoffbeutel gehört einer Person aus der Musik-AG.<br>• Die Jackentasche ist zu klein.",answer:["stoffbeutel","stoff beutel"],hint:"Streicht zuerst die zu kleinen Möglichkeiten. Danach hilft euch der Hinweis zum Reißverschluss.",clue:"Der Stern war im <b>STOFFBEUTEL</b> versteckt. Wem gehört er?" },
+{title:"Die Zahlenbotschaft",type:"Alphabetcode · Kombinieren",prompt:"A=1, B=2, C=3 … Z=26. Entschlüsselt die drei Wörter. Gebt sie mit Bindestrichen getrennt ein.",body:"<b>1.</b> 1 – 12 – 5 – 24<br><b>2.</b> 13 – 21 – 19 – 9 – 11<br><b>3.</b> 1 – 7 – 20<hr><small>A=1, B=2, C=3 … Z=26</small>",answer:["alex-musik-agt","alex-musik-agt"],hint:"Wandelt jede Zahl einzeln in den entsprechenden Buchstaben um. 1=A, 12=L, 5=E.",clue:"Die Zahlen ergeben <b>ALEX – MUSIK – AGT</b>. Der Stoffbeutel gehört offenbar Alex aus der Musik-AG."},
+{title:"Das letzte Puzzleteil",type:"Mathematik · Mehrschrittaufgabe",prompt:"Im Umschlag steckt eine letzte Rechenkette. Führt sie Schritt für Schritt aus. Das Ergebnis ist euer Tagescode.",body:"Startzahl: 8<br>1. Multipliziert mit 5.<br>2. Zieht 12 ab.<br>3. Teilt durch 4.<br>4. Addiert 17.<br>5. Multipliziert das Ergebnis mit 2.",answer:["48"],hint:"Schreibt nach jedem Schritt das Zwischenergebnis auf. Nicht im Kopf springen!",clue:"Das Ergebnis ist <b>48</b>. Auf dem Umschlag steht: „Morgen kommt die letzte Prüfung.“"},
+{title:"Der Fundort",type:"Rätsel · Hinweise kombinieren",prompt:"Die letzten Ortsangaben sind durcheinandergeraten. Setzt die Hinweise zusammen und findet den genauen Fundort.",body:"• Der Gegenstand ist in einem Möbelstück mit Türen.<br>• Es steht im Musikraum.<br>• Darin werden Materialien aufbewahrt.<br>• Der Schlüssel dazu hängt nicht am Schlüsselbrett, sondern liegt im dritten Fach des Lehrerpults.<br><br>Wie heißt das Möbelstück?",answer:["schrank"],hint:"Gesucht ist ein Möbelstück, in dem man Dinge verstauen kann und das Türen hat.",clue:"Der Hinweis führt zum <b>SCHRANK</b> im Musikraum. Dort findet ihr ein goldenes Band mit Sternenstaub."},
+{title:"Die letzte Aussage",type:"Logik · Täterfrage",prompt:"Vergleicht alle bisherigen Hinweise. Nur eine Person hatte Gelegenheit, Zugang und einen passenden Gegenstand bei sich. Wer ist am wahrscheinlichsten verantwortlich?",body:"<b>Personen:</b><br>• Mia: war in der Bibliothek und ging vor dem Verschwinden.<br>• Ben: kam erst nach dem Verschwinden zum Musikraum.<br>• Alex: war bis 15:20 Uhr in der Musik-AG, hatte einen Schlüssel und besitzt den Stoffbeutel.<br><br><b>Zusatzhinweis:</b> Im Schrank wurde goldenes Geschenkband mit Sternenstaub gefunden. Alex hatte am Vortag gefragt, ob er den Stern für die Reparatur ausleihen dürfe.",answer:["alex"],hint:"Kombiniert Zeit, Schlüssel, Stoffbeutel und das Wissen über die Reparatur.",clue:"Alle Spuren zeigen auf <b>ALEX</b>. Aber war es wirklich ein Diebstahl?" },
+{title:"Der Weihnachtsstern",type:"Finale · Der Fall wird gelöst",prompt:"Das letzte Türchen ist geöffnet. Nennt den Namen der Person, die den Stern mitgenommen hat. Danach lest ihr die Auflösung.",body:"<b>Letzte Beweise:</b><br>• Alex war zur fraglichen Zeit im Musikraum.<br>• Alex hatte den Schlüssel und den Stoffbeutel.<br>• Im Schrank lag goldenes Band mit Sternenstaub.<br>• Alex hatte angeboten, den Stern zu reparieren.<br><br><b>Wer hat den Stern mitgenommen?</b>",answer:["alex"],hint:"Die Hinweise führen alle zu derselben Person.",clue:"🎉 <b>Fall gelöst!</b> Alex hat den Weihnachtsstern mitgenommen – aber nicht, um ihn zu behalten. Eine Spitze war locker und Alex wollte ihn heimlich reparieren, damit das Schulfest nicht ausfallen musste. Er hatte Angst, dass die Überraschung sonst verdorben wäre. Der Stern ist gerettet – und die 7M hat den Fall gelöst!"}
+];
+
+const teacherSolutionNotes = [
+  "Reihe A: +5 → 24. Reihe B: jeweils :3 → 1. Reihe C: Abstände +4, +6, +8, +10, +12 → 42. <b>Code: 24-1-42.</b>",
+  "Morsezeichen ergeben STERN – RAUM – DREI. <b>Lösung: STERN-RAUM-DREI.</b>",
+  "B2 → D2 → D4 → C4 → C3. <b>Lösung: C3.</b>",
+  "1) 27 : 3 × 4 = 36. 2) 40 − 15 = 25; 25/40 = 62,5 %. 3) 2/5 von 50 = 20. Produkt: 36 × 62,5 × 20 = <b>45000.</b>",
+  "Caesar-Verschiebung jeweils zwei Buchstaben zurück: OWUKM → MUSIK, UVGTP → STERN, CFC → ADA. <b>Lösung: MUSIK-STERN-ADA.</b>",
+  "Mias letzte sichere Beobachtung: 15:00 Uhr. Bens Ankunft: 14:50 + 25 Minuten = 15:15 Uhr. Mitte: 15:07:30 Uhr. <b>Lösung: 15:07:30.</b>",
+  "Zeitpunkt: BEVOR. Gegensatz: OBWOHL. Grund: WEIL. Zweck: DAMIT. <b>Lösung: BEVOR-OBWOHL-WEIL-DAMIT.</b>",
+  "18 : 3 + 1 = 7; (7 + 5) : 2 = 6; 3 × 4 − 5 = 7; 36 : (3 × 4) = 3. <b>Code: 7673.</b>",
+  "Nur Alex ist nach 15:10 Uhr noch im Schulhaus und hat den Schlüssel zum Musikraum. <b>Lösung: ALEX.</b>",
+  "Die Notiz nennt die Koordinaten B2 – C3 – D1 bereits in Reihenfolge. <b>Lösung: B2-C3-D1.</b>",
+  "A: 3, 6, 12, 24, 48. B: Abstände +3, +5, +7, +9 → 26. C: −5, −10, −15, −20 → 0. Summe 48 + 26 + 0 = <b>74.</b>",
+  "Die Indizien führen zur Seitentür: Spuren enden dort, der Wollfaden passt zu Laras Schal. <b>Lösung: SEITENTÜR.</b>",
+  "Morse: TÜR (im Code ohne Umlaut: TUER) – REGAL – DREI. <b>Lösung: TUER-REGAL-DREI.</b>",
+  "48 : 6 = 8; 7 × 3 − 15 = 6; (9 + 3) : 4 = 3; 5² − 21 = 4. <b>Code: 8634.</b>",
+  "Uhrturm → TURM; Bibliotheksraum → RAUM; Kerzenlicht → LICHT; Fußweg → WEG. <b>Lösung: TURM-RAUM-LICHT-WEG.</b>",
+  "Korrekturen: SEID (ihr seid), DASS (Konjunktion), MUSIKRAUM (Nomen groß), DOPPELPUNKT vor der wörtlichen Rede. <b>Lösung: SEID-DASS-MUSIKRAUM-DOPPELPUNKT.</b>",
+  "Aus Mia vor Alex und Ben nach Alex folgt Mia – Alex – Ben. Zweite Person: <b>ALEX.</b>",
+  "Rückwärts gelesen: NEB → BEN, AIM → MIA, XELA → ALEX. <b>Lösung: BEN-MIA-ALEX.</b>",
+  "Federmäppchen und Jackentasche sind zu klein; Sporttasche hat Reißverschluss. Übrig bleibt der <b>STOFFBEUTEL.</b>",
+  "A=1 usw.: 1-12-5-24 = ALEX; 13-21-19-9-11 = MUSIK; 1-7-20 = AGT. <b>Lösung: ALEX-MUSIK-AGT.</b>",
+  "8 × 5 = 40; 40 − 12 = 28; 28 : 4 = 7; 7 + 17 = 24; 24 × 2 = <b>48.</b>",
+  "Das gesuchte Möbelstück mit Türen zur Aufbewahrung im Musikraum ist der <b>SCHRANK.</b>",
+  "Alex hatte zur fraglichen Zeit Zugang, Schlüssel und den Stoffbeutel; die anderen passen zeitlich nicht. <b>Lösung: ALEX.</b>",
+  "Die Beweiskette führt zu Alex. Er nahm den Stern mit, um ihn heimlich zu reparieren. <b>Lösung: ALEX.</b>"
+];
+
+const calendar=document.getElementById('calendar'),panel=document.getElementById('panel');
+let active=0, solved=JSON.parse(localStorage.getItem('advent7m_solved')||'[]');
+const today=new Date(), isDecember=today.getFullYear()===2026&&today.getMonth()===11;
+const currentDay=isDecember?today.getDate():0;
+function unlocked(day){return day<=Math.max(1,currentDay)||localStorage.getItem('advent7m_teacher')==='yes'||solved.includes(day)}
+function render(){
+ calendar.innerHTML='';
+ puzzles.forEach((p,i)=>{let d=i+1,b=document.createElement('button');b.className='door'+(solved.includes(d)?' done':'')+(d===currentDay?' today':'');b.disabled=!unlocked(d);b.innerHTML=`<span class="num">${String(d).padStart(2,'0')}</span><span class="label">${solved.includes(d)?'Gelöst ✓':unlocked(d)?'Öffnen':'Verschlossen 🔒'}</span>`;b.onclick=()=>openDoor(d);calendar.appendChild(b)});
+ document.getElementById('progressText').textContent=`${solved.length} von 24 Rätseln gelöst`;
+ document.getElementById('progressBar').style.width=(solved.length/24*100)+'%';
+}
+function openDoor(day){
+ active=day;const p=puzzles[day-1];panel.classList.add('open');
+ document.getElementById('pTitle').textContent=`Türchen ${day}: ${p.title}`;
+ document.getElementById('pTag').textContent=p.type;
+ document.getElementById('pPrompt').textContent=p.prompt;
+ document.getElementById('puzzle').innerHTML=p.body;
+ document.getElementById('hintText').textContent=p.hint;
+ document.getElementById('answer').value='';
+ document.getElementById('feedback').textContent=solved.includes(day)?'Dieses Rätsel habt ihr bereits gelöst.':'';
+ document.getElementById('feedback').className='feedback'+(solved.includes(day)?' good':'');
+ const c=document.getElementById('clue');c.innerHTML='🔎 <b>Neue Spur:</b> '+p.clue;c.classList.toggle('show',solved.includes(day));
+ document.getElementById('checkBtn').textContent=solved.includes(day)?'Erneut prüfen':'Antwort prüfen';
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function normalize(s){return s.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,!?]/g,'').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ')}
+function check(){
+ const p=puzzles[active-1],v=normalize(document.getElementById('answer').value);
+ const ok=p.answer.map(normalize).includes(v);
+ const f=document.getElementById('feedback'),c=document.getElementById('clue');
+ if(ok){f.textContent='✓ Richtig! Sehr gut kombiniert. Ihr habt eine neue Spur freigeschaltet.';f.className='feedback good';if(!solved.includes(active)){solved.push(active);solved.sort((a,b)=>a-b);localStorage.setItem('advent7m_solved',JSON.stringify(solved));render()}c.innerHTML='🔎 <b>Neue Spur:</b> '+p.clue;c.classList.add('show')}
+ else{f.textContent='✗ Noch nicht ganz. Prüft eure Überlegung und versucht es erneut!';f.className='feedback bad';c.classList.remove('show')}
+}
+document.getElementById('checkBtn').onclick=check;
+document.getElementById('answer').addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+document.getElementById('closeBtn').onclick=()=>{panel.classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})};
+const teacherToggle=document.getElementById('teacherToggle');
+const teacherStatus=document.getElementById('teacherStatus');
+function updateTeacherMode(){
+ const enabled=localStorage.getItem('advent7m_teacher')==='yes';
+ teacherToggle.textContent=enabled?'🔓 Lehrkraftmodus ausschalten':'🔑 Lehrkraftmodus aktivieren';
+ teacherStatus.textContent=enabled?'Lehrkraftmodus aktiv: Alle 24 Türchen und der Lösungsschlüssel sind sichtbar.':'Im Lehrkraftmodus kannst du alle Türchen unabhängig vom Datum öffnen.';
+ document.getElementById('teacherKey').style.display=enabled?'block':'none';
+ if(enabled){
+  document.getElementById('teacherSolutions').innerHTML=puzzles.map((p,i)=>`<li><b>Türchen ${i+1}: ${p.title}</b><br>${teacherSolutionNotes[i]}<br><span style="color:#78623b">Eingabe im Programm: ${p.answer[0]}</span></li>`).join('');
+ }
+}
+teacherToggle.addEventListener('click',()=>{
+ const enabled=localStorage.getItem('advent7m_teacher')==='yes';
+ localStorage.setItem('advent7m_teacher',enabled?'no':'yes');
+ updateTeacherMode();
+ render();
+});
+updateTeacherMode();
+render();
+</script>
+</body></html>
